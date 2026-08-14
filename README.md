@@ -51,12 +51,17 @@ Mongoose-схеми серіалізують `_id` у відповідне по�
 
 ## Підготовка MongoDB
 
-**Варіант A - локально:**
+**Варіант A - локально (Docker Compose):**
 ```bash
-# наприклад, через Docker
-docker run -d --name hr-mongo -p 27017:27017 mongo:7
+docker compose up -d
 ```
-Тоді `MONGO_URI=mongodb://localhost:27017/hr_scheduler`.
+Використовує `docker-compose.yml` у корені репозиторію - дані зберігаються у named volume
+`mongo_data`, тож не втрачаються при перезапуску контейнера чи Docker Desktop
+(`restart: unless-stopped`). Тоді `MONGO_URI=mongodb://localhost:27017/hr_scheduler`.
+
+> Якщо раніше піднімали Mongo через `docker run ... mongo:7` без volume - дані жили лише
+> у писемному шарі контейнера і зникали при його видаленні/перестворенні. Перейдіть на
+> `docker compose up -d`, щоб це більше не повторювалось.
 
 **Варіант B - MongoDB Atlas (хмара):**
 1. Створіть безкоштовний кластер на [mongodb.com/atlas](https://www.mongodb.com/atlas).
