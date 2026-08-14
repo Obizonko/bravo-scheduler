@@ -82,7 +82,7 @@
     <div class="profile">
 
 
-        <img src="assets/avatar.png" alt="avatar">
+        <img src="https://i.pravatar.cc/100" alt="avatar">
 
 
         <div class="profile-info">
@@ -106,255 +106,42 @@
 
 
 
-<section class="monitor-grid">
+<section class="monitor-toolbar">
 
-
-
-<!-- Склад -->
-
-<div class="card monitor-card">
-
-
-    <div class="monitor-header">
-
-
-        <div class="service-icon warehouse">
-
-            <i data-lucide="package"></i>
-
-        </div>
-
-
-        <span class="badge success">
-            Укомплектовано
-        </span>
-
-
+    <div class="monitor-date">
+        <label for="monitor-date">Дата</label>
+        <input type="date" id="monitor-date">
     </div>
 
+    <button type="button" id="add-shift-btn" class="outline-btn">
+        + Додати зміну
+    </button>
 
+</section>
 
-    <h3>Склад</h3>
+<form id="shift-form" class="shift-form hidden">
 
-    <h2>4 / 5</h2>
+    <select id="shift-service-type" required>
+        <option value="" disabled selected>Тип служби</option>
+        <option value="Склад">Склад</option>
+        <option value="ТЕЦ">ТЕЦ</option>
+        <option value="Поїздка">Поїздка</option>
+        <option value="Зовнішня активність">Зовнішня активність</option>
+    </select>
 
-    <p>Потрібен ще 1 волонтер</p>
+    <input type="time" id="shift-time-start" required>
+    <input type="time" id="shift-time-end" required>
+    <input type="number" id="shift-min-people" min="0" placeholder="Мін. людей" required>
+    <input type="number" id="shift-max-people" min="0" placeholder="Макс. людей" required>
 
+    <button type="submit" class="primary-btn">Зберегти</button>
+    <button type="button" id="shift-form-cancel" class="outline-btn">Скасувати</button>
 
-</div>
+</form>
 
+<section class="monitor-grid" id="shifts-container">
 
-
-
-
-<!-- ТЕЦ -->
-
-<div class="card monitor-card">
-
-
-    <div class="monitor-header">
-
-
-        <div class="service-icon tec">
-
-            <i data-lucide="zap"></i>
-
-        </div>
-
-
-        <span class="badge warning">
-            Увага
-        </span>
-
-
-    </div>
-
-
-
-    <h3>ТЕЦ</h3>
-
-    <h2>2 / 3</h2>
-
-    <p>Не вистачає 1 людини</p>
-
-
-</div>
-
-
-
-
-
-
-
-<!-- Активності -->
-
-<div class="card monitor-card">
-
-
-    <div class="monitor-header">
-
-
-        <div class="service-icon activity">
-
-            <i data-lucide="flag"></i>
-
-        </div>
-
-
-        <span class="badge success">
-            Повністю
-        </span>
-
-
-    </div>
-
-
-
-    <h3>Активності</h3>
-
-    <h2>6 / 6</h2>
-
-    <p>Команда сформована</p>
-
-
-</div>
-
-
-
-
-
-
-
-<!-- Водії -->
-
-<div class="card monitor-card">
-
-
-    <div class="monitor-header">
-
-
-        <div class="service-icon drivers">
-
-            <i data-lucide="car"></i>
-
-        </div>
-
-
-        <span class="badge success">
-            Укомплектовано
-        </span>
-
-
-    </div>
-
-
-
-    <h3>Водії</h3>
-
-    <h2>3 / 3</h2>
-
-    <p>Усі на місці</p>
-
-
-</div>
-
-
-
-
-
-
-
-
-<!-- Останні зміни -->
-
-<div class="card monitor-log">
-
-
-    <div class="card-header">
-
-        <h3>Останні зміни</h3>
-
-    </div>
-
-
-
-    <div class="log-list">
-
-
-        <div class="log-item">
-
-            <span class="log-dot success"></span>
-
-            <div>
-
-                <strong>Марія перейшла на ТЕЦ</strong>
-
-                <p>2 хв тому</p>
-
-            </div>
-
-        </div>
-
-
-
-
-        <div class="log-item">
-
-            <span class="log-dot warning"></span>
-
-            <div>
-
-                <strong>Склад потребує ще одного волонтера</strong>
-
-                <p>7 хв тому</p>
-
-            </div>
-
-        </div>
-
-
-
-
-        <div class="log-item">
-
-            <span class="log-dot success"></span>
-
-            <div>
-
-                <strong>Олександр завершив зміну</strong>
-
-                <p>18 хв тому</p>
-
-            </div>
-
-        </div>
-
-
-
-
-        <div class="log-item">
-
-            <span class="log-dot success"></span>
-
-            <div>
-
-                <strong>Водії повністю укомплектовані</strong>
-
-                <p>35 хв тому</p>
-
-            </div>
-
-        </div>
-
-
-
-    </div>
-
-
-</div>
-
-
-
+    <p class="people-empty">Завантаження...</p>
 
 </section>
 
@@ -385,6 +172,7 @@
 
 
 
+<script src="script.js"></script>
 <script>
 
     lucide.createIcons();
