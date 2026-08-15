@@ -9,7 +9,6 @@ const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 200 },
     is_driver: { type: Boolean, default: false },
-    is_admin: { type: Boolean, default: false },
     telegram_id: { type: String, default: '', trim: true },
   },
   {

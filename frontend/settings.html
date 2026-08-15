@@ -76,23 +76,67 @@
                     <strong>Артем</strong>
                 </div>
 
+                <div class="setting-row">
+                    <span>Email</span>
+                    <strong>artem@example.com</strong>
+                </div>
+
+                <button class="primary-btn">
+                    Редагувати профіль
+                </button>
+
             </div>
 
-            <div class="card people-card">
+            <div class="card">
 
-                <h3>Адміни</h3>
+                <h3>Сповіщення</h3>
 
-                <div id="admins-list" class="people-list">
-                    <p class="people-empty">Завантаження...</p>
+                <div class="setting-row">
+                    <span>Email</span>
+                    <input type="checkbox" checked>
+                </div>
+
+                <div class="setting-row">
+                    <span>Push</span>
+                    <input type="checkbox" checked>
+                </div>
+
+                <div class="setting-row">
+                    <span>SMS</span>
+                    <input type="checkbox">
                 </div>
 
             </div>
 
+            <div class="card">
+
+                <h3>Про застосунок</h3>
+
+                <p>
+                    Bravo Dashboard
+                </p>
+
+                <p style="margin-top:10px;color:#6B7280;">
+                    Версія 1.0
+                </p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Акаунт</h3>
+
+                <button class="outline-btn">
+                    Вийти
+                </button>
+
+            </div>
+
             <div class="card people-card">
 
-                <h3>Учасники</h3>
+                <h3>Люди</h3>
 
-                <div id="participants-list" class="people-list">
+                <div id="people-list" class="people-list">
                     <p class="people-empty">Завантаження...</p>
                 </div>
 
@@ -102,10 +146,6 @@
                     <label class="people-checkbox">
                         <input type="checkbox" id="person-driver">
                         Водій
-                    </label>
-                    <label class="people-checkbox">
-                        <input type="checkbox" id="person-admin">
-                        Адмін
                     </label>
                     <button type="submit" class="primary-btn">Додати людину</button>
                 </form>
