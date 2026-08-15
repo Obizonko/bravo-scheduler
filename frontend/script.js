@@ -1,8 +1,9 @@
 (function () {
-    const peopleList = document.getElementById('people-list');
+    const adminsList = document.getElementById('admins-list');
+    const participantsList = document.getElementById('participants-list');
     const peopleForm = document.getElementById('people-form');
 
-    if (!peopleList || !peopleForm) return;
+    if (!adminsList || !participantsList || !peopleForm) return;
 
     const API_USERS = '/api/v1/users';
 
@@ -12,13 +13,13 @@
         return div.innerHTML;
     }
 
-    function renderPeople(people) {
+    function renderGroup(container, people, emptyText) {
         if (!people.length) {
-            peopleList.innerHTML = '<p class="people-empty">Ще немає жодної людини.</p>';
+            container.innerHTML = `<p class="people-empty">${emptyText}</p>`;
             return;
         }
 
-        peopleList.innerHTML = people
+        container.innerHTML = people
             .map((person) => {
                 const telegram = person.telegram_id
                     ? escapeHtml(person.telegram_id)
@@ -46,9 +47,17 @@
         try {
             const res = await fetch(API_USERS);
             const json = await res.json();
-            renderPeople(json.data || []);
+            const people = json.data || [];
+
+            renderGroup(adminsList, people.filter((p) => p.is_admin), 'Ще немає жодного адміна.');
+            renderGroup(
+                participantsList,
+                people.filter((p) => !p.is_admin),
+                'Ще немає жодного учасника.'
+            );
         } catch (err) {
-            peopleList.innerHTML = '<p class="people-empty">Не вдалося завантажити список.</p>';
+            adminsList.innerHTML = '<p class="people-empty">Не вдалося завантажити список.</p>';
+            participantsList.innerHTML = '<p class="people-empty">Не вдалося завантажити список.</p>';
         }
     }
 
@@ -58,20 +67,21 @@
         const name = document.getElementById('person-name').value.trim();
         const telegram_id = document.getElementById('person-telegram').value.trim();
         const is_driver = document.getElementById('person-driver').checked;
+        const is_admin = document.getElementById('person-admin').checked;
 
         if (!name) return;
 
         await fetch(API_USERS, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, telegram_id, is_driver }),
+            body: JSON.stringify({ name, telegram_id, is_driver, is_admin }),
         });
 
         peopleForm.reset();
         loadPeople();
     });
 
-    peopleList.addEventListener('click', async (event) => {
+    function handleDeleteClick(event) {
         const btn = event.target.closest('.person-delete');
         if (!btn) return;
 
@@ -81,9 +91,11 @@
 
         if (!confirm(`Видалити ${name}?`)) return;
 
-        await fetch(`${API_USERS}/${id}`, { method: 'DELETE' });
-        loadPeople();
-    });
+        fetch(`${API_USERS}/${id}`, { method: 'DELETE' }).then(loadPeople);
+    }
+
+    adminsList.addEventListener('click', handleDeleteClick);
+    participantsList.addEventListener('click', handleDeleteClick);
 
     loadPeople();
 })();
