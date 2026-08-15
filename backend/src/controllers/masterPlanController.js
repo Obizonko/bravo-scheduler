@@ -12,17 +12,17 @@ class MasterPlanController {
   }
 
   async create(req, res) {
-    const record = await masterPlanService.create(req.body);
+    const record = await masterPlanService.create(req.body, req.actor);
     res.status(201).json({ success: true, data: record });
   }
 
   async update(req, res) {
-    const record = await masterPlanService.update(req.params.id, req.body);
+    const record = await masterPlanService.update(req.params.id, req.body, req.actor);
     res.status(200).json({ success: true, data: record });
   }
 
   async remove(req, res) {
-    await masterPlanService.remove(req.params.id);
+    await masterPlanService.remove(req.params.id, req.actor);
     res.status(204).send();
   }
 }

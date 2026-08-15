@@ -1,0 +1,26 @@
+# Локальна розробка. Compose підхоплює цей файл автоматично разом із базовим,
+# тож `docker compose up -d` дає dev-режим, а `-f docker-compose.yml` - ні.
+# На сервер цей файл не потрібен.
+#
+# Порти й секрети тут НЕ перевизначаються: списки портів Compose при злитті
+# додає, а не замінює, і вийшло б два публікації на один контейнер. Замість
+# цього значення беруться з кореневого .env (див. .env.example).
+services:
+  mongo:
+    ports:
+      # Назовні лише локально - щоб можна було підключитись mongosh/Compass.
+      # У базовому файлі порт не відкритий: на сервері база має лишатися
+      # доступною тільки з мережі compose.
+      - "27017:27017"
+
+  api:
+    environment:
+      NODE_ENV: development
+    volumes:
+      # Монтування джерел дає hot-reload без перезбірки образу.
+      # node_modules лишаються з образу, бо їх ніщо не перекриває.
+      - ./backend/src:/app/backend/src
+      - ./frontend:/app/frontend
+    # -L (polling) обовʼязковий: inotify-події не проходять крізь bind-mount
+    # з Windows-хоста, і без нього nodemon не бачить правок.
+    command: npx nodemon -L --watch src src/server.js

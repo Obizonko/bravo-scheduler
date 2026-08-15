@@ -1,0 +1,70 @@
+# Базова конфігурація - придатна для сервера як є: код береться з образу,
+# жодних монтувань із хоста. Локальна розробка додає поверх цього
+# docker-compose.override.yml (Compose підхоплює його автоматично), який
+# монтує вихідники й вмикає hot-reload.
+#
+#   локально:  docker compose up -d
+#   на сервері: docker compose -f docker-compose.yml up -d --build
+#
+services:
+  mongo:
+    image: mongo:7
+    container_name: scheduler-mongo
+    restart: unless-stopped
+    volumes:
+      # Named volume, а не writable-шар контейнера: дані переживають
+      # перестворення контейнера та перезапуск Docker.
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api:
+    build:
+      # Контекст - корінь репозиторію, бо в образ треба покласти
+      # і backend/, і frontend/ (Express роздає статику сам).
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: scheduler-api
+    restart: unless-stopped
+    depends_on:
+      # server.js завершує процес, якщо Mongo недоступна на старті,
+      # тому чекаємо саме на healthy, а не просто на запуск контейнера.
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: "3000"
+      API_PREFIX: /api/v1
+      DB_DRIVER: mongo
+      # Всередині мережі compose база доступна за іменем сервісу,
+      # а не за localhost. dotenv не перетирає вже задані змінні,
+      # тож backend/.env тут ні на що не впливає.
+      MONGO_URI: mongodb://mongo:27017/hr_scheduler
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      # Спільний PIN супер-адміна: не привʼязаний до людини в ростері.
+      # PIN-и лідів генеруються при видачі ролі й живуть у БД лише хешем.
+      # Дефолтів тут навмисно немає: при NODE_ENV=production застосунок сам
+      # відмовиться стартувати з порожнім або тестовим значенням
+      # (assertRequiredConfig у backend/src/config/env.js).
+      SUPER_ADMIN_PIN: ${SUPER_ADMIN_PIN:-}
+      # Сіль для HMAC над PIN-ами. Зміна робить усі видані PIN-и недійсними.
+      PIN_SECRET: ${PIN_SECRET:-}
+      RULES_ENFORCEMENT: ${RULES_ENFORCEMENT:-block}
+    ports:
+      # Всередині контейнера застосунок завжди слухає 3000; назовні порт
+      # виноситься змінною, бо 3000 на хості може бути зайнятий.
+      - "${API_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mongo_data:

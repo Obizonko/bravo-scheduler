@@ -1,0 +1,20 @@
+# Контекст збірки - корінь репозиторію (див. docker-compose.yml),
+# тому виключення описані відносно нього.
+
+**/node_modules
+**/logs
+**/*.log
+
+# Локальні секрети не повинні потрапляти в образ: MONGO_URI для
+# контейнера задається через environment у docker-compose.yml.
+**/.env
+**/.env.local
+**/.env.*.local
+
+.git
+.gitignore
+.vscode
+.idea
+
+README.md
+docker-compose.yml

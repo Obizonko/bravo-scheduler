@@ -32,4 +32,25 @@ class ConflictError extends AppError {
   }
 }
 
-module.exports = { AppError, NotFoundError, ValidationError, ConflictError };
+/** Немає дійсного PIN у заголовку X-Admin-Pin (або він більше не чинний). */
+class UnauthorizedError extends AppError {
+  constructor(message = 'Потрібен вхід за PIN') {
+    super(message, 401);
+  }
+}
+
+/** PIN дійсний, але ролі не вистачає для цієї дії. */
+class ForbiddenError extends AppError {
+  constructor(message = 'Недостатньо прав для цієї дії') {
+    super(message, 403);
+  }
+}
+
+module.exports = {
+  AppError,
+  NotFoundError,
+  ValidationError,
+  ConflictError,
+  UnauthorizedError,
+  ForbiddenError,
+};

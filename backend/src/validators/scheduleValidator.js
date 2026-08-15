@@ -1,9 +1,7 @@
 const Joi = require('joi');
+const { objectId } = require('./common');
 
 const STATUSES = ['Assigned', 'Replacement', 'Completed'];
-
-// MongoDB ObjectId: 24-символьний hex-рядок
-const objectId = Joi.string().hex().length(24).message('має бути коректним MongoDB ObjectId');
 
 const createScheduleSchema = Joi.object({
   shift_id: objectId.required(),
@@ -11,6 +9,14 @@ const createScheduleSchema = Joi.object({
   status: Joi.string()
     .valid(...STATUSES)
     .default('Assigned'),
+  // Свідоме продавлювання мʼяких порушень правил (напр. перебору за квотою).
+  force: Joi.boolean().default(false),
+});
+
+/** Dry-run перед призначенням - те саме тіло, але без status/force. */
+const checkScheduleSchema = Joi.object({
+  shift_id: objectId.required(),
+  user_id: objectId.required(),
 });
 
 const updateStatusSchema = Joi.object({
@@ -19,4 +25,4 @@ const updateStatusSchema = Joi.object({
     .required(),
 });
 
-module.exports = { createScheduleSchema, updateStatusSchema, STATUSES };
+module.exports = { createScheduleSchema, checkScheduleSchema, updateStatusSchema, STATUSES };

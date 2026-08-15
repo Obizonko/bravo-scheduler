@@ -2,12 +2,23 @@ const shiftService = require('../services/shiftService');
 
 class ShiftController {
   async getAll(req, res) {
-    const { date, service_type } = req.query;
+    const { date, service_type: serviceType } = req.query;
     const filter = {};
     if (date) filter.date = date;
-    if (service_type) filter.service_type = service_type;
+    if (serviceType) filter.service_type = serviceType;
+
     const shifts = await shiftService.getAll(filter);
     res.status(200).json({ success: true, data: shifts });
+  }
+
+  async getWeekBoard(req, res) {
+    const board = await shiftService.getWeekBoard(req.validatedQuery);
+    res.status(200).json({ success: true, data: board });
+  }
+
+  async getAvailability(req, res) {
+    const people = await shiftService.getAvailability(req.params.id);
+    res.status(200).json({ success: true, data: people });
   }
 
   async getById(req, res) {
@@ -16,17 +27,17 @@ class ShiftController {
   }
 
   async create(req, res) {
-    const shift = await shiftService.create(req.body);
+    const shift = await shiftService.create(req.body, req.actor);
     res.status(201).json({ success: true, data: shift });
   }
 
   async update(req, res) {
-    const shift = await shiftService.update(req.params.id, req.body);
+    const shift = await shiftService.update(req.params.id, req.body, req.actor);
     res.status(200).json({ success: true, data: shift });
   }
 
   async remove(req, res) {
-    await shiftService.remove(req.params.id);
+    await shiftService.remove(req.params.id, req.actor);
     res.status(204).send();
   }
 }
